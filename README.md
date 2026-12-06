@@ -491,8 +491,10 @@ follows the template) and returns `repeat` and `repeat_text`; the older
 ### Groups
 
 A group collects entries under one name, like a folder. The board
-shows entries with no group first, then each group A to Z as its own
-bordered section with a count. Put an entry in a group with `/Car` in
+shows each group as its own bordered section with a count. The sort
+orders the sections too: each one (and the entries with no group)
+sits where its first entry falls, so in Soonest the section with the
+nearest date comes first. Put an entry in a group with `/Car` in
 quick add (letters, digits, `-` and `_`) or the Group field on the
 entry page, which suggests the names in use. A blank Group takes the
 entry out. Names can have spaces in the Group field and be up to 40

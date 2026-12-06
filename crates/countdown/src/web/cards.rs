@@ -1,8 +1,9 @@
 //! Countdown cards, the quick-add form and its preview.
 
-use super::layout::{breakdown, error_line, offset_text, status_chip, title_case, when};
+use super::layout::{breakdown, error_line, offset_text, title_case, when};
 use crate::app::QuickAddPreview;
-use crate::view::EntryView;
+use crate::model::AlertStatus;
+use crate::view::{AlertView, EntryView};
 use maud::{Markup, html};
 
 /// One card: title, the big number, breakdown, date, alert chips, color.
@@ -28,9 +29,48 @@ pub fn card(entry: &EntryView) -> Markup {
             @if !entry.alerts.is_empty() {
                 div.chips {
                     span.section-label { "Reminders" }
-                    @for alert in &entry.alerts { (status_chip(alert)) }
+                    @for same in by_time(&entry.alerts) { (reminder_chip(&same)) }
                 }
             }
+        }
+    }
+}
+
+/// The alerts grouped by reminder time (one per channel in each), in
+/// order.
+fn by_time(alerts: &[AlertView]) -> Vec<Vec<&AlertView>> {
+    let mut groups: Vec<Vec<&AlertView>> = Vec::new();
+    for alert in alerts {
+        match groups.iter_mut().find(|g| g[0].offset == alert.offset) {
+            Some(group) => group.push(alert),
+            None => groups.push(vec![alert]),
+        }
+    }
+    groups
+}
+
+/// One chip for a reminder time sent on one or more channels. A problem
+/// on any channel shows first, then anything still to send; the title
+/// gives each channel's status.
+fn reminder_chip(same: &[&AlertView]) -> Markup {
+    let first = same[0];
+    let has = |s: AlertStatus| same.iter().any(|a| a.status == s);
+    let status = [
+        AlertStatus::Failed,
+        AlertStatus::Missed,
+        AlertStatus::Pending,
+    ]
+    .into_iter()
+    .find(|s| has(*s))
+    .unwrap_or(first.status);
+    let channels: Vec<String> = same
+        .iter()
+        .map(|a| format!("{}: {}", a.channel.display_name(), a.status.label()))
+        .collect();
+    html! {
+        span class={ "chip " (status.as_str()) }
+            title={ (title_case(&first.label)) " · " (first.fire_at_home) " · " (channels.join(" · ")) } {
+            (offset_text(&first.offset))
         }
     }
 }
@@ -42,27 +82,26 @@ pub fn cards(entries: &[EntryView], sortable: bool) -> Markup {
     }
 }
 
-/// Ungrouped cards first, then one bordered section per group, A to Z.
-/// Each keeps the order of `entries`.
+/// The board's blocks: the ungrouped cards, and one bordered section per
+/// group. Each block sits where its first card falls in `entries`, so
+/// the chosen sort orders the blocks as well as the cards in them.
 pub fn grouped_cards(entries: &[EntryView], sortable: bool) -> Markup {
-    let mut groups: Vec<(&str, Vec<EntryView>)> = Vec::new();
-    let mut loose = Vec::new();
+    let mut blocks: Vec<(Option<&str>, Vec<EntryView>)> = Vec::new();
     for entry in entries {
-        let Some(name) = entry.group.as_deref() else {
-            loose.push(entry.clone());
-            continue;
-        };
-        match groups.iter_mut().find(|(n, _)| *n == name) {
+        let name = entry.group.as_deref();
+        match blocks.iter_mut().find(|(n, _)| *n == name) {
             Some((_, members)) => members.push(entry.clone()),
-            None => groups.push((name, vec![entry.clone()])),
+            None => blocks.push((name, vec![entry.clone()])),
         }
     }
-    groups.sort_by_key(|(name, _)| name.to_lowercase());
     html! {
-        @if !loose.is_empty() { (cards(&loose, sortable)) }
-        @for (name, members) in &groups {
-            section.group {
-                h2.group-head { span.group-name { (name) } span.total { (members.len()) } }
+        @for (name, members) in &blocks {
+            @if let Some(name) = name {
+                section.group {
+                    h2.group-head { span.group-name { (name) } span.total { (members.len()) } }
+                    (cards(members, sortable))
+                }
+            } @else {
                 (cards(members, sortable))
             }
         }
