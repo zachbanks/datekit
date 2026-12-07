@@ -1,9 +1,9 @@
 //! Countdown cards, the quick-add form and its preview.
 
 use super::layout::{breakdown, error_line, offset_text, title_case, when};
+use super::reminders::{by_time, chip};
 use crate::app::QuickAddPreview;
-use crate::model::AlertStatus;
-use crate::view::{AlertView, EntryView};
+use crate::view::EntryView;
 use maud::{Markup, html};
 
 /// One card: title, the big number, breakdown, date, alert chips, color.
@@ -29,48 +29,9 @@ pub fn card(entry: &EntryView) -> Markup {
             @if !entry.alerts.is_empty() {
                 div.chips {
                     span.section-label { "Reminders" }
-                    @for same in by_time(&entry.alerts) { (reminder_chip(&same)) }
+                    @for same in by_time(&entry.alerts) { (chip(&same)) }
                 }
             }
-        }
-    }
-}
-
-/// The alerts grouped by reminder time (one per channel in each), in
-/// order.
-fn by_time(alerts: &[AlertView]) -> Vec<Vec<&AlertView>> {
-    let mut groups: Vec<Vec<&AlertView>> = Vec::new();
-    for alert in alerts {
-        match groups.iter_mut().find(|g| g[0].offset == alert.offset) {
-            Some(group) => group.push(alert),
-            None => groups.push(vec![alert]),
-        }
-    }
-    groups
-}
-
-/// One chip for a reminder time sent on one or more channels. A problem
-/// on any channel shows first, then anything still to send; the title
-/// gives each channel's status.
-fn reminder_chip(same: &[&AlertView]) -> Markup {
-    let first = same[0];
-    let has = |s: AlertStatus| same.iter().any(|a| a.status == s);
-    let status = [
-        AlertStatus::Failed,
-        AlertStatus::Missed,
-        AlertStatus::Pending,
-    ]
-    .into_iter()
-    .find(|s| has(*s))
-    .unwrap_or(first.status);
-    let channels: Vec<String> = same
-        .iter()
-        .map(|a| format!("{}: {}", a.channel.display_name(), a.status.label()))
-        .collect();
-    html! {
-        span class={ "chip " (status.as_str()) }
-            title={ (title_case(&first.label)) " · " (first.fire_at_home) " · " (channels.join(" · ")) } {
-            (offset_text(&first.offset))
         }
     }
 }

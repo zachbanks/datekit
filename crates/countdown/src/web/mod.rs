@@ -16,6 +16,7 @@ mod layout;
 mod lists;
 mod manage;
 mod notify;
+mod reminders;
 mod theme;
 
 use crate::api::http_status;
