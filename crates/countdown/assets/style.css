@@ -312,7 +312,7 @@ form.stack > button { justify-self: start; }
 .clock-sec { font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 700; color: var(--accent); }
 .clock-ampm { font-size: .9rem; color: var(--muted); margin-left: .4rem; }
 .clock-info { display: grid; gap: .2rem; font-family: var(--mono); }
-.clock-date { font-size: 1.05rem; font-weight: 600; font-family: var(--sans); }
+.clock-date { font-size: 1.25rem; font-weight: 600; font-family: var(--sans); }
 .clock-zone, .clock-meta { font-size: .8rem; color: var(--muted); }
 .clock-zone .clock-abbr { color: var(--fg); font-weight: 700; }
 .clock .sep { margin: 0 .45rem; opacity: .6; }
