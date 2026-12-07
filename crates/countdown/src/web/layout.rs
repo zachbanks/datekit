@@ -2,7 +2,7 @@
 //! fields, the "when" line, status chips, and form value conversions.
 
 use crate::model::{Channel, format_channels};
-use crate::view::{AlertView, Countdown, TargetView};
+use crate::view::{Countdown, TargetView};
 use maud::{DOCTYPE, Markup, html};
 
 /// The tabs: path, label, and the key after `g` that opens it.
@@ -215,18 +215,6 @@ pub fn breakdown(countdown: &Countdown) -> Markup {
     html! {
         @if !text.is_empty() && *text != countdown.text() {
             div.breakdown { (title_case(text)) }
-        }
-    }
-}
-
-/// An alert's offset as a chip, styled by its status.
-pub fn status_chip(alert: &AlertView) -> Markup {
-    let channel = alert.channel.display_name();
-    html! {
-        span class={ "chip " (alert.status.as_str()) }
-            title={ (title_case(&alert.label)) " · " (channel) " · " (alert.fire_at_home)
-                " · " (alert.status.label()) } {
-            (offset_text(&alert.offset))
         }
     }
 }

@@ -4,7 +4,7 @@ use super::color::color_field;
 use super::groups::group_picker;
 use super::layout::{
     alert_list_text, blank_none, breakdown, channel_list, channels_field, choice, error_line,
-    offsets_help, page, repeat_field, status_chip, text_field, title_case, when,
+    offsets_help, page, repeat_field, text_field, title_case, when,
 };
 use super::{AppState, WebResult, rerender};
 use crate::app::{App, AppResult, EntryInput, TemplateView};
@@ -182,7 +182,7 @@ fn entry_page(entry: &EntryView) -> Markup {
                     (summary(entry))
                     (actions(entry))
                 }
-                section.panel { (alerts(entry)) }
+                section.panel { (super::reminders::table(entry)) }
             }
         },
     )
@@ -228,27 +228,6 @@ fn summary(entry: &EntryView) -> Markup {
         @if !entry.note.is_empty() { p { (linkify(&entry.note)) } }
         @if !entry.urls.is_empty() {
             ul { @for url in &entry.urls { li { a href=(url) rel="noreferrer" { (url) } } } }
-        }
-    }
-}
-
-fn alerts(entry: &EntryView) -> Markup {
-    html! {
-        h2.section-label { "Alerts" }
-        @if entry.alerts.is_empty() { p.help { "No alerts." } }
-        table.alerts {
-            @for alert in &entry.alerts {
-                tr {
-                    td { (status_chip(alert)) }
-                    td { (title_case(&alert.label)) }
-                    td { (alert.fire_at_home) }
-                    td { (alert.channel.display_name()) }
-                    td {
-                        (alert.status.label())
-                        @if let Some(err) = &alert.last_error { span.error { " · " (err) } }
-                    }
-                }
-            }
         }
     }
 }
