@@ -149,3 +149,23 @@ fn the_day_of_alert_is_implied_unless_skipped() {
     assert_eq!(q.offsets, Some(parse_offsets("1d").unwrap()));
     assert_eq!(parse("Trash day 12/9").unwrap().offsets, None);
 }
+
+#[test]
+fn the_date_can_come_first() {
+    let q = parse("12/31 FSA Funds Expire").unwrap();
+    assert_eq!(q.title, "FSA Funds Expire");
+    assert_eq!(q.date_text, "12/31");
+    assert_eq!(q.target.local.to_string(), "2026-12-31 00:00:00");
+
+    let q = parse("next fri at 2pm Call mom @1d /Family").unwrap();
+    assert_eq!(q.title, "Call mom");
+    assert_eq!(q.date_text, "next fri at 2pm");
+    assert_eq!(q.group.as_deref(), Some("Family"));
+}
+
+#[test]
+fn a_date_at_the_end_still_wins_over_one_at_the_start() {
+    let q = parse("12/1 deadline 12/31").unwrap();
+    assert_eq!(q.title, "12/1 deadline");
+    assert_eq!(q.date_text, "12/31");
+}

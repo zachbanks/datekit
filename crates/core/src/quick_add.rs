@@ -6,8 +6,10 @@
 //! 1. A title.
 //! 2. A date expression in full dcalc syntax, with an optional time zone.
 //!    The date is the longest valid expression at the end of the line
-//!    (before any options). A `;` forces the split: everything before it
-//!    is the title, everything after it is the date.
+//!    (before any options). With none there, the longest one at the start
+//!    is the date and the rest is the title (`12/31 FSA funds expire`).
+//!    A `;` forces the split: everything before it is the title,
+//!    everything after it is the date.
 //! 3. Options, at the end: `@<offsets>` (alert offsets, see
 //!    [`crate::alert::parse_alert_list`]; the day-of alert is implied),
 //!    `*<repeat>` (see [`crate::repeat`]: `*2w`, `*monthly`),
@@ -42,7 +44,7 @@ pub struct QuickAdd {
 pub enum QuickAddError {
     /// No title before the date.
     NoTitle,
-    /// No valid date expression at the end of the line.
+    /// No valid date expression at the end or the start of the line.
     NoDate(String),
     /// The date part (after `;`, or a zone problem) didn't parse.
     BadDate {
@@ -64,7 +66,7 @@ impl fmt::Display for QuickAddError {
         match self {
             QuickAddError::NoTitle => write!(f, "add a title before the date"),
             QuickAddError::NoDate(line) => {
-                write!(f, "could not find a date at the end of \"{line}\"")
+                write!(f, "could not find a date in \"{line}\"")
             }
             QuickAddError::BadDate { text, error } => {
                 write!(f, "invalid date \"{text}\": {error}")
@@ -184,6 +186,20 @@ fn split_options(line: &str) -> Result<Options, QuickAddError> {
     })
 }
 
+/// The longest prefix of `words` that is a valid date expression, with
+/// the rest as the title (`12/31 FSA funds expire`).
+fn date_first(
+    words: &[&str],
+    reference: NaiveDateTime,
+    ctx: &ParseContext,
+) -> Option<(String, String, ParsedExpr)> {
+    (1..words.len()).rev().find_map(|end| {
+        let date_text = words[..end].join(" ");
+        let target = parse_expr(&date_text, reference, ctx).ok()?;
+        Some((words[end..].join(" "), date_text, target))
+    })
+}
+
 /// Finds the longest suffix of `body` that is a valid date expression.
 fn split_title_and_date(
     body: &str,
@@ -213,6 +229,9 @@ fn split_title_and_date(
 
     if parse_expr(body, reference, ctx).is_ok() {
         return Err(QuickAddError::NoTitle);
+    }
+    if let Some(found) = date_first(&words, reference, ctx) {
+        return Ok(found);
     }
     Err(telling_error.unwrap_or_else(|| QuickAddError::NoDate(body.to_string())))
 }

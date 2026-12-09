@@ -457,8 +457,10 @@ replaces it, and the old one stops working.
 ### Quick add
 
 One line makes an entry: a title, then a date in dcalc syntax, then
-optional alert offsets, a repeat, a group and a template. The preview waits for
-a date before it shows an error.
+optional alert offsets, a repeat, a group and a template. The date can
+also come first (`12/31 FSA Funds Expire`); a date at the end wins when
+both ends have one. The preview waits for a date before it shows an
+error.
 
 ```
 Dentist recall 11/24/2026+90d @30d,7d #renewal
@@ -469,6 +471,7 @@ Rent 1/1 *1mo        # repeats every month
 Oil change 8/1 /Car  # in the Car group
 Thing; 12/1          # ";" forces the split between title and date
 Standup tom 0900     # 9 AM tomorrow
+12/31 FSA Funds Expire  # date first
 ```
 
 Quick add and the Date field also read bare 24-hour times: `0900`,
