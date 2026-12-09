@@ -1,6 +1,6 @@
 /** The live timers: the entry page's countdown and the clock banner. */
 import { $, $$ } from "./dom.ts";
-import { countdownText, dayAndWeek, durationParts, pad, utcOffset } from "./format.ts";
+import { dayAndWeek, durationParts, hoursLeftText, pad, utcOffset } from "./format.ts";
 
 let entryTimer: ReturnType<typeof setInterval> | undefined;
 let clockTimer: ReturnType<typeof setTimeout> | undefined;
@@ -84,6 +84,6 @@ function renderClock(clock: HTMLElement): void {
   const next = $(".clock-next[data-target]", clock);
   if (next) {
     const left = (Date.parse(next.dataset["target"] ?? "") - now.getTime()) / 1000;
-    set(".clock-next-left", countdownText(left));
+    set(".clock-next-left", hoursLeftText(left));
   }
 }
