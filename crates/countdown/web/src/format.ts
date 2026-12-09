@@ -14,11 +14,10 @@ export function durationParts(seconds: number): DurationParts {
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 
-/** "3d 15:47:52", or "15:47:52" with no whole days. Past spans read as 0. */
-export function countdownText(seconds: number): string {
-  const [days, h, m, s] = durationParts(Math.max(0, seconds));
-  const hms = `${pad(h)}:${pad(m)}:${pad(s)}`;
-  return days ? `${days}d ${hms}` : hms;
+/** A card's hours countdown, "5h 12m left": minutes round up, as on the server. */
+export function hoursLeftText(seconds: number): string {
+  const minutes = Math.ceil(Math.max(0, seconds) / 60);
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m left`;
 }
 
 /** An Intl "longOffset" name as a label: "GMT-04:00" is "UTC−4", "GMT" is "UTC±0". */

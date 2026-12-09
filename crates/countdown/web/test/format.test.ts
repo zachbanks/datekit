@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  countdownText,
+  hoursLeftText,
   dayAndWeek,
   durationParts,
   score,
@@ -21,12 +21,6 @@ test("durationParts splits seconds into days, hours, minutes, seconds", () => {
   assert.deepEqual(durationParts(0), [0, 0, 0, 0]);
   assert.deepEqual(durationParts(90061), [1, 1, 1, 1]);
   assert.deepEqual(durationParts(-61), [0, 0, 1, 1]);
-});
-
-test("countdownText shows days only when there are some", () => {
-  assert.equal(countdownText(3 * 86400 + 15 * 3600 + 47 * 60 + 52), "3d 15:47:52");
-  assert.equal(countdownText(59), "00:00:59");
-  assert.equal(countdownText(-5), "00:00:00");
 });
 
 test("utcOffset turns Intl offsets into UTC labels", () => {
@@ -63,4 +57,10 @@ test("score ranks prefix over substring over fuzzy", () => {
   assert.equal(score("Passport renewal", "renew"), 2);
   assert.equal(score("Passport renewal", "psrn"), 1);
   assert.equal(score("Passport renewal", "xyz"), 0);
+});
+
+test("hoursLeftText matches the card: minutes round up", () => {
+  assert.equal(hoursLeftText(29 * 3600 + 30 * 60), "29h 30m left");
+  assert.equal(hoursLeftText(5 * 3600 + 11 * 60 + 1), "5h 12m left");
+  assert.equal(hoursLeftText(-3), "0h 0m left");
 });

@@ -212,9 +212,20 @@ async fn the_clock_shows_the_next_event() {
         clock.contains("Sooner") && !clock.contains("Later"),
         "{clock}"
     );
-    // Same form app.js ticks, so nothing jumps when it starts: midnight
-    // Jul 20 is 11 days 14 hours after 10:00 Jul 8.
-    assert!(clock.contains(">11d 14:00:00<"), "{clock}");
+    // The card's count (calendar days), not 11d 14h to midnight.
+    assert!(clock.contains(">12 days<"), "{clock}");
+    assert!(!clock.contains("data-target"), "only hours tick: {clock}");
+}
+
+#[tokio::test]
+async fn next_up_ticks_the_cards_hours_within_two_days() {
+    let h = Harness::new();
+    h.add("Launch 7/9/2026 3:30pm").await;
+    let html = h.html("/").await;
+    let clock = &html[html.find("class=\"clock").unwrap()..html.find("</section>").unwrap()];
+    // 10:00 Jul 8 to 15:30 Jul 9, as on the card.
+    assert!(clock.contains(">29h 30m left<"), "{clock}");
+    assert!(clock.contains("data-target=\"2026-07-09T"), "{clock}");
 }
 
 #[tokio::test]

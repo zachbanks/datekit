@@ -154,10 +154,9 @@
     const s = Math.abs(Math.round(seconds));
     return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   }
-  function countdownText(seconds) {
-    const [days, h, m, s] = durationParts(Math.max(0, seconds));
-    const hms = `${pad(h)}:${pad(m)}:${pad(s)}`;
-    return days ? `${days}d ${hms}` : hms;
+  function hoursLeftText(seconds) {
+    const minutes = Math.ceil(Math.max(0, seconds) / 60);
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m left`;
   }
   function utcOffset(gmt) {
     const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(gmt ?? "");
@@ -591,7 +590,7 @@
     const next = $(".clock-next[data-target]", clock);
     if (next) {
       const left = (Date.parse(next.dataset["target"] ?? "") - now.getTime()) / 1e3;
-      set(".clock-next-left", countdownText(left));
+      set(".clock-next-left", hoursLeftText(left));
     }
   }
 

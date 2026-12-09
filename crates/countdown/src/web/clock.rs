@@ -50,33 +50,27 @@ pub fn banner(now: DateTime<Utc>, home: Tz, next: Option<&EntryView>, twelve_hou
                     span.clock-week { "Week " (week) }
                 }
             }
-            @if let Some(entry) = next { (next_up(entry, now)) }
+            @if let Some(entry) = next { (next_up(entry)) }
         }
     }
 }
 
-/// "Next Up · Dentist · 4d 03:49:12", ticked by app.js.
-fn next_up(entry: &EntryView, now: DateTime<Utc>) -> Markup {
+/// "Next Up · Dentist · 16 days": the card's own count, so the two
+/// always agree. Within two days of a timed target the card reads
+/// "5h 12m left", and app.js ticks that here.
+fn next_up(entry: &EntryView) -> Markup {
+    let countdown = &entry.countdown;
+    let ticks = countdown.unit == "left";
     let target = entry
         .target
         .instant
         .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     html! {
-        a.clock-next href={ "/entries/" (entry.id) } data-target=(target) {
+        a.clock-next href={ "/entries/" (entry.id) } data-target=[ticks.then_some(target)] {
             span.clock-next-label { "Next Up" }
             span.clock-next-title { (entry.title) }
-            span.clock-next-left { (time_left((entry.target.instant - now).num_seconds())) }
+            span.clock-next-left { (countdown.text()) }
         }
-    }
-}
-
-/// "4d 03:49:12", the form app.js's countdownText ticks; past reads 0.
-fn time_left(seconds: i64) -> String {
-    let s = seconds.max(0);
-    let clock = format!("{:02}:{:02}:{:02}", s / 3600 % 24, s / 60 % 60, s % 60);
-    match s / 86_400 {
-        0 => clock,
-        days => format!("{days}d {clock}"),
     }
 }
 
